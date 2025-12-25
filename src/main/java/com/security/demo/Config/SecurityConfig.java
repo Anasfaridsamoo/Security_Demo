@@ -1,9 +1,11 @@
 package com.security.demo.Config;
 
 import com.security.demo.Security.JwtAuthFilter;
+import com.security.demo.auditing.AuditAwareApplication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -29,8 +31,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/students/**").hasAnyRole("STUDENT", "ADMIN")
-                        .requestMatchers("/api/auth/signup").hasAnyRole("ADMIN", "STUDENT")
+                        .requestMatchers("/api/students/**").hasAnyRole("ADMIN")
+                        .requestMatchers("/api/auth/signup").hasAnyRole("ADMIN")
                         .requestMatchers("/public/**", "/api/students/public/**", "/api/auth/login", "/api/auth/refresh").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
@@ -49,6 +51,11 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
+    }
+
+    @Bean
+    public AuditorAware<Long> auditorProvider() {
+        return new AuditAwareApplication();
     }
 
 }

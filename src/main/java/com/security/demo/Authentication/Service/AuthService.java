@@ -48,14 +48,14 @@ public class AuthService {
         User user = userRepo.findByEmail(signupRequest.getEmail()).orElse(null);
         if (user != null) throw new IllegalArgumentException("User already exists");
 
-        user = userRepo.save(User.builder()
+        user = User.builder()
                 .email(signupRequest.getEmail())
                 .password(passwordEncoder.encode(signupRequest.getPassword()))
                 .roles(Set.of(roleRepo.findById(1L).get()))
-                .build());
+                .build();
         User savedUser = userRepo.save(user);
         UserDetail userDetail = new UserDetail(savedUser);
 
-        return new signUpResponse(userDetail.getId(), savedUser.getEmail());
+        return new signUpResponse(userDetail.getId(), userDetail.getEmail());
     }
 }

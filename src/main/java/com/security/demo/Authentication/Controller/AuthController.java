@@ -43,4 +43,15 @@ public class AuthController {
         String token = authUtil.generateAccessToken(user);
         return ResponseEntity.ok(new LoginResponse(token, newRefreshToken.getRefreshToken(), user.getId()));
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @RequestBody(required = false) refreshTokenRequest request) {
+
+        if (request != null) {
+            refreshTokenService.revokeRefreshToken(request.getRefreshToken());
+        }
+
+        return ResponseEntity.noContent().build();
+    }
 }

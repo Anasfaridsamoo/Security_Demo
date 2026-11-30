@@ -37,4 +37,13 @@ public class refreshTokenService {
         }
         return refreshTokens;
     }
+
+    public void revokeRefreshToken(String token) {
+        if (token == null || token.isBlank()) {
+            return;
+        }
+
+        refreshTokenRepository.findByRefreshToken(token)
+                .ifPresent(refreshTokenRepository::delete);
+    }
 }

@@ -56,25 +56,13 @@ public class CustomerPredictionService {
         customerRepo.save(customer);
     }
 
-    // --------------------------------------------------
-    // Predict one customer
-    // --------------------------------------------------
 
-    /**
-     * Backward-compatible method.
-     * Uses today's date.
-     * <p>
-     * For historical Berka data, use the method
-     * that accepts snapshotDate.
-     */
     @Transactional
     public CustomerPredictionResponse predictCustomer(Integer clientId) {
         return predictCustomer(clientId, LocalDate.now());
     }
 
-    /**
-     * Predict one customer using a specific snapshot date.
-     */
+
     @Transactional
     public CustomerPredictionResponse predictCustomer(
             Integer clientId,
@@ -88,35 +76,38 @@ public class CustomerPredictionService {
                         clientId,
                         snapshotDate
                 );
-
+        System.out.println("===== CUSTOMER FEATURES =====");
+        System.out.println("Client ID: " + features.getClient_id());
+        System.out.println("Days since last transaction: " + features.getDays_since_last_transaction());
+        System.out.println("Transactions 30d: " + features.getTransactions_30d());
+        System.out.println("Transactions 90d: " + features.getTransactions_90d());
+        System.out.println("Transactions 180d: " + features.getTransactions_180d());
+        System.out.println("Active months: " + features.getActive_months_180d());
+        System.out.println("Average amount: " + features.getAverage_amount());
+        System.out.println("Total amount: " + features.getTotal_amount());
+        System.out.println("Amount std: " + features.getAmount_std());
+        System.out.println("Average balance: " + features.getAverage_balance());
+        System.out.println("Latest balance: " + features.getLatest_balance());
+        System.out.println("Recent activity change: " + features.getRecent_activity_change());
+        System.out.println("=============================");
         CustomerPredictionResponse prediction =
                 fastApiPredictionService.predict(features);
+        System.out.println("===== MODEL PREDICTION =====");
+        System.out.println("Probability: " + prediction.getInactivity_probability());
+        System.out.println("Risk category: " + prediction.getRisk_category());
+        System.out.println("Predicted inactivity: " + prediction.getPredicted_inactivity());
+        System.out.println("============================");
 
         savePrediction(prediction);
 
         return prediction;
     }
 
-    // --------------------------------------------------
-    // Predict all eligible customers
-    // --------------------------------------------------
-
-    /**
-     * Backward-compatible method.
-     * Uses today's date.
-     * <p>
-     * For historical Berka data, use the method
-     * that accepts snapshotDate.
-     */
     @Transactional
     public List<CustomerPredictionResponse> predictAllCustomers() {
         return predictAllCustomers(LocalDate.now());
     }
 
-    /**
-     * Predict all customers with transactions available
-     * in the specified 180-day observation window.
-     */
     @Transactional
     public List<CustomerPredictionResponse> predictAllCustomers(
             LocalDate snapshotDate
@@ -138,12 +129,11 @@ public class CustomerPredictionService {
                                 snapshotDate
                         );
 
+
                 featuresList.add(features);
 
             } catch (ResponseStatusException exception) {
 
-                // Skip customers without transactions in
-                // the selected observation window.
                 if (exception.getStatusCode().value() != 400) {
                     throw exception;
                 }
@@ -170,9 +160,6 @@ public class CustomerPredictionService {
         return predictions;
     }
 
-    // --------------------------------------------------
-    // Validation
-    // --------------------------------------------------
 
     private void validateSnapshotDate(LocalDate snapshotDate) {
 
